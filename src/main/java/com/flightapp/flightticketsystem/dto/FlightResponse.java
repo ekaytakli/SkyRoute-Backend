@@ -3,6 +3,7 @@ package com.flightapp.flightticketsystem.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.io.Serializable;
 
 /**
  * Uçuş sorgulama ve listeleme işlemlerinde istemciye dönülen veri modeli.
@@ -11,8 +12,9 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class FlightResponse {
+public class FlightResponse implements Serializable{
 
+    private static final long serialVersionUID = 1L;
     // Veritabanında oluşan benzersiz uçuş ID'si
     private Integer id;
 

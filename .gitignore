@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local credentials (never commit)
+/config/application-local.properties
+/.env
+/.env.*

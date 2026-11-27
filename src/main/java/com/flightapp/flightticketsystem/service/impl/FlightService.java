@@ -9,11 +9,13 @@ import com.flightapp.flightticketsystem.repository.FlightRepository;
 import com.flightapp.flightticketsystem.service.IFlightService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import org.springframework.cache.annotation.CacheEvict;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CachePut;
 
 // Spring IoC konteynerine bu sınıfın bir Service katmanı bileşeni olduğunu ve yönetilmesi gerektiğini belirtir.
 @Service
@@ -49,20 +51,15 @@ public class FlightService implements IFlightService {
         return flightResponse;
     }
 
-    /**
-     * Verilen benzersiz ID'ye göre belirli bir uçuşun detaylarını getirir.
-     *
-     * @param id Aranacak uçuşun birincil anahtar (Primary Key) değeri.
-     * @return Bulunan uçuşun Response DTO formatındaki verisi.
-     * @throws BaseException Uçuş bulunamazsa "error.flight_not_found" mesajıyla özel iş istisnası fırlatır.
-     */
     @Override
+    @Cacheable(value = "flights", key = "#id")
     public FlightResponse getFlightById(Integer id) {
 
-        // Veritabanında belirtilen ID'ye sahip uçuşu ara; bulamazsa hata fırlatarak akışı durdur.
-        Flight flight = flightRepository.findById(id).orElseThrow(() -> new BaseException("error.flight_not_found"));
+        System.out.println("PostgreSQL sorgusu çalıştırıldı. ID: " + id);
 
-        // Bulunan uçuş entity nesnesini DTO'ya dönüştürerek döndür.
+        Flight flight = flightRepository.findById(id)
+                .orElseThrow(() -> new BaseException("error.flight_not_found"));
+
         return flightMapper.toResponse(flight);
     }
 
@@ -98,6 +95,7 @@ public class FlightService implements IFlightService {
      * @return Güncellenmiş uçuşun Response DTO hali.
      * @throws BaseException Belirtilen ID'ye ait uçuş yoksa hata fırlatır.
      */
+    @CachePut(value = "flights", key = "#id")
     @Override
     public FlightResponse updateFlight(Integer id, FlightRequest flightRequest) {
 
@@ -135,6 +133,7 @@ public class FlightService implements IFlightService {
      * @param id Silinmek istenen uçuşun ID değeri.
      * @throws BaseException Silinecek uçuş bulunamazsa hata fırlatır.
      */
+    @CacheEvict(value = "flights", key = "#id")
     @Override
     public void deleteFlight(Integer id) {
 

@@ -4,12 +4,12 @@ Java 17, Spring Boot 3.2.2, PostgreSQL, Spring Security/JWT ve iyzico Sandbox ku
 
 ## Çalıştırma
 
-1. Java 17 ve PostgreSQL hazırlayın; boş bir `flightticketsystem` veritabanı oluşturun.
+1. Java 17 ve PostgreSQL hazırlayın; yerel bağlantı varsayılan olarak mevcut `biletsistemi_db` veritabanını kullanır.
 2. Çalıştırma ortamına aşağıdaki değişkenleri tanımlayın (IntelliJ Run Configuration → Environment variables kullanılabilir):
 
 | Değişken | Açıklama |
 |---|---|
-| `DB_URL` | Varsayılan: `jdbc:postgresql://localhost:5432/flightticketsystem` |
+| `DB_URL` | Varsayılan: `jdbc:postgresql://localhost:5432/biletsistemi_db` |
 | `DB_USERNAME` | Varsayılan: `postgres` |
 | `DB_PASSWORD` | Veritabanı şifresi; zorunlu |
 | `JWT_SECRET` | Base64 kodlanmış, en az 32 rastgele bayt içeren anahtar; zorunlu |
@@ -29,6 +29,26 @@ $env:JWT_SECRET = [Convert]::ToBase64String($jwtBytes)
 4. Swagger: `http://localhost:8080/swagger-ui/index.html`.
 
 Spring Boot bu projede `.env` dosyasını otomatik okumaz; ortam değişkenlerini IDE veya terminal üzerinden sağlayın. Anahtarları ve şifreleri repoya eklemeyin. Önceden paylaşılan anahtarlar yenilenmelidir; kaynak koddan kaldırmak Git geçmişini temizlemez.
+
+Yerel geliştirmede alternatif olarak Git tarafından dışlanan
+`config/application-local.properties` dosyasında `JWT_SECRET`, `DB_PASSWORD`,
+`IYZICO_API_KEY` ve `IYZICO_SECRET_KEY` tanımlanabilir. JWT anahtarı Base64
+kodlanmış en az 32 rastgele bayt olmalıdır; iyzico değerleri gerçek Sandbox
+hesabınızdan alınmalıdır. Dosyayı paylaşmayın. Java properties biçiminde
+paroladaki her ters eğik çizgiyi `\\` şeklinde yazın.
+
+Proje kökünden PowerShell ile çalıştırın:
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+$env:SPRING_PROFILES_ACTIVE = 'local'
+./mvnw.cmd spring-boot:run
+```
+
+IntelliJ kullanıyorsanız JDK 17, proje kökünü çalışma dizini ve
+`local` aktif profilini seçin. Hazırlanan yerel dosyadaki
+`spring.jpa.hibernate.ddl-auto=validate` mevcut şemayı değiştirmeden doğrular.
 
 ## İlk yönetici
 
