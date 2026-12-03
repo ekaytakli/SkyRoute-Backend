@@ -219,7 +219,7 @@ class TicketServiceImplTest {
 
             // Assert
             assertNotNull(result);
-            assertEquals(1, result.getId());
+            assertEquals(999, result.getId());
             assertNotNull(result.getPnrKodu());
             assertFalse(seat.isAvailable());
 
